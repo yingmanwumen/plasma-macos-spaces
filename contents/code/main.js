@@ -105,6 +105,75 @@ function indexOfDesktop(id) {
     return -1;
 }
 
+function hasPerScreenDesktopApi() {
+    return typeof workspace.currentDesktopForScreen === "function"
+        && typeof workspace.setCurrentDesktopForScreen === "function"
+        && typeof workspace.screens !== "undefined";
+}
+
+function isPerScreenDesktopEnabled() {
+    return hasPerScreenDesktopApi()
+        && typeof options !== "undefined"
+        && !!options.perOutputVirtualDesktops;
+}
+
+function findScreenByName(name) {
+    if (!name || typeof workspace.screens === "undefined")
+        return null;
+    var screens = workspace.screens;
+    for (var i = 0; i < screens.length; i++) {
+        if (screens[i] && screens[i].name === name)
+            return screens[i];
+    }
+    return null;
+}
+
+function getCurrentDesktopForOutput(output) {
+    if (isPerScreenDesktopEnabled() && output) {
+        try {
+            var d = workspace.currentDesktopForScreen(output);
+            if (d)
+                return d;
+        } catch (e) {}
+    }
+    return workspace.currentDesktop;
+}
+
+function setCurrentDesktopForOutput(desktop, output) {
+    if (!desktop)
+        return;
+    if (isPerScreenDesktopEnabled() && output) {
+        try {
+            workspace.setCurrentDesktopForScreen(desktop, output);
+            return;
+        } catch (e) {}
+    }
+    workspace.currentDesktop = desktop;
+}
+
+function getScreensShowingDesktop(desktopId) {
+    var result = [];
+    if (!desktopId)
+        return result;
+    if (isPerScreenDesktopEnabled()) {
+        var screens = workspace.screens;
+        for (var i = 0; i < screens.length; i++) {
+            var s = screens[i];
+            if (!s)
+                continue;
+            try {
+                var cur = workspace.currentDesktopForScreen(s);
+                if (cur && cur.id === desktopId)
+                    result.push(s);
+            } catch (e) {}
+        }
+        return result;
+    }
+    if (workspace.currentDesktop && workspace.currentDesktop.id === desktopId)
+        result.push(null);
+    return result;
+}
+
 function isOwnedSpace(desktopId) {
     return !!(desktopId && ownedDesktopIds[desktopId]);
 }
@@ -329,10 +398,12 @@ function createDedicatedSpace(w) {
     var originDesktop = null;
     if (w.desktops && w.desktops.length > 0 && w.desktops[0] && !isOwnedSpace(w.desktops[0].id)) {
         originDesktop = w.desktops[0];
-    } else if (workspace.currentDesktop && !isOwnedSpace(workspace.currentDesktop.id)) {
-        originDesktop = workspace.currentDesktop;
     } else {
-        originDesktop = firstRegularDesktop(null);
+        var cur = getCurrentDesktopForOutput(w.output);
+        if (cur && !isOwnedSpace(cur.id))
+            originDesktop = cur;
+        else
+            originDesktop = firstRegularDesktop(null);
     }
 
     var insertPos = computeInsertPosition(originDesktop);
@@ -367,13 +438,14 @@ function createDedicatedSpace(w) {
         winId: winId,
         spaceDesktopId: newDesktop.id,
         originDesktopId: originDesktop ? originDesktop.id : "",
+        outputName: (w.output && w.output.name) ? w.output.name : "",
         appName: appName,
         minimizedOnSpace: false,
         lastTile: null
     };
 
     w.desktops = [newDesktop];
-    workspace.currentDesktop = newDesktop;
+    setCurrentDesktopForOutput(newDesktop, w.output);
     workspace.activeWindow = w;
 }
 
@@ -384,6 +456,7 @@ function releaseDedicatedSpace(winId, w, returnWindow) {
 
     var spaceDesktopId = entry.spaceDesktopId;
     var originDesktopId = entry.originDesktopId;
+    var output = (w && !w.deleted && w.output) ? w.output : findScreenByName(entry.outputName);
     var savedTile = (returnWindow && w && !w.deleted) ? (snapshotTile(w) || entry.lastTile) : null;
     delete spacesByWinId[winId];
     delete ownedDesktopIds[spaceDesktopId];
@@ -395,13 +468,17 @@ function releaseDedicatedSpace(winId, w, returnWindow) {
         w.desktops = [returnDesktop];
     }
 
-    if (spaceDesktop && workspace.currentDesktop && workspace.currentDesktop.id === spaceDesktop.id && returnDesktop) {
-        workspace.currentDesktop = returnDesktop;
+    if (spaceDesktop && returnDesktop) {
+        var showingScreens = getScreensShowingDesktop(spaceDesktop.id);
+        for (var i = 0; i < showingScreens.length; i++) {
+            setCurrentDesktopForOutput(returnDesktop, showingScreens[i]);
+        }
     }
 
-    if (returnWindow && w && !w.deleted && !w.minimized && returnDesktop
-        && workspace.currentDesktop && workspace.currentDesktop.id === returnDesktop.id) {
-        workspace.activeWindow = w;
+    if (returnWindow && w && !w.deleted && !w.minimized && returnDesktop) {
+        var activeCur = getCurrentDesktopForOutput(output);
+        if (activeCur && activeCur.id === returnDesktop.id)
+            workspace.activeWindow = w;
     }
 
     if (savedTile && returnWindow && w && !w.deleted && !w.minimized) {
@@ -448,10 +525,12 @@ function handleWindowEvent(winId, kind) {
     //    Just switch focus back to the origin desktop.
     if (w.minimized) {
         entry.minimizedOnSpace = true;
-        if (workspace.currentDesktop && workspace.currentDesktop.id === spaceDesktop.id) {
+        var minOutput = w.output || findScreenByName(entry.outputName);
+        var minCur = getCurrentDesktopForOutput(minOutput);
+        if (minCur && minCur.id === spaceDesktop.id) {
             var back = resolveReturnDesktop(entry.originDesktopId, spaceDesktop.id);
             if (back)
-                workspace.currentDesktop = back;
+                setCurrentDesktopForOutput(back, minOutput);
         }
         return;
     }
@@ -462,8 +541,10 @@ function handleWindowEvent(winId, kind) {
         if (wantsSpace(w) && !w.onAllDesktops) {
             if (!isWindowOnDesktop(w, spaceDesktop))
                 w.desktops = [spaceDesktop];
-            if (!workspace.currentDesktop || workspace.currentDesktop.id !== spaceDesktop.id)
-                workspace.currentDesktop = spaceDesktop;
+            var resOutput = w.output || findScreenByName(entry.outputName);
+            var resCur = getCurrentDesktopForOutput(resOutput);
+            if (!resCur || resCur.id !== spaceDesktop.id)
+                setCurrentDesktopForOutput(spaceDesktop, resOutput);
             workspace.activeWindow = w;
             return;
         }
@@ -487,8 +568,11 @@ function handleWindowEvent(winId, kind) {
     }
 
     // 5. Window was activated from taskbar while user was on another desktop -> switch to Space
-    if (w.active && workspace.currentDesktop && workspace.currentDesktop.id !== spaceDesktop.id) {
-        workspace.currentDesktop = spaceDesktop;
+    if (w.active) {
+        var actOutput = w.output || findScreenByName(entry.outputName);
+        var actCur = getCurrentDesktopForOutput(actOutput);
+        if (actCur && actCur.id !== spaceDesktop.id)
+            setCurrentDesktopForOutput(spaceDesktop, actOutput);
     }
 }
 
@@ -557,11 +641,13 @@ function processDeferredRemovals() {
                 continue;
             }
 
-            // Never call removeDesktop on the active desktop in the same tick
-            if (workspace.currentDesktop && workspace.currentDesktop.id === d.id) {
+            // Never call removeDesktop on a desktop active on any screen in the same tick
+            var activeScreens = getScreensShowingDesktop(d.id);
+            if (activeScreens.length > 0) {
                 var target = resolveReturnDesktop(null, d.id);
                 if (target && target.id !== d.id) {
-                    workspace.currentDesktop = target;
+                    for (var s = 0; s < activeScreens.length; s++)
+                        setCurrentDesktopForOutput(target, activeScreens[s]);
                     needRetry = true;
                     continue;
                 }
@@ -604,7 +690,7 @@ function getRegularDesktops() {
 }
 
 function mayCloseRegularDesktop(d) {
-    if (!workspace.currentDesktop || workspace.currentDesktop.id !== d.id)
+    if (getScreensShowingDesktop(d.id).length === 0)
         return true;
     return config.backHome;
 }
@@ -613,12 +699,14 @@ function safeCloseRegularDesktop(d) {
     if (!d || workspace.desktops.length <= 1)
         return;
 
-    if (workspace.currentDesktop && workspace.currentDesktop.id === d.id) {
+    var activeScreens = getScreensShowingDesktop(d.id);
+    if (activeScreens.length > 0) {
         if (!config.backHome)
             return;
         var target = firstRegularDesktop(d.id);
         if (target && target.id !== d.id) {
-            workspace.currentDesktop = target;
+            for (var i = 0; i < activeScreens.length; i++)
+                setCurrentDesktopForOutput(target, activeScreens[i]);
             queueDesktopRemoval(d.id);
         }
         return;

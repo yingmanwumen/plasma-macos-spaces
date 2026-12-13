@@ -7,6 +7,7 @@ A KDE Plasma 6 KWin script that brings macOS Mission Control / Spaces behavior t
 ## Requirements
 
 - KDE Plasma 6.0+ (KWin 6, Wayland or X11)
+- For macOS-style independent Spaces across multiple monitors: KDE Plasma 6.7 / 6.8+ with per-output virtual desktops enabled (see [Multi-Monitor Setup](#multi-monitor-setup))
 
 ## Installation
 
@@ -43,6 +44,19 @@ kpackagetool6 -t KWin/Script -i plasma-macos-spaces
    - Exiting fullscreen, unmaximizing, or closing the window returns focus to the original desktop and removes the empty Space.
    - Quick-tiling a maximized window (e.g. `Meta+Left` / `Meta+Right`) returns it to the original desktop and preserves the half/quarter tile geometry.
    - Minimizing a maximized window keeps its Space intact and switches back to the original desktop until restored or closed.
+
+## Multi-Monitor Setup
+
+On KDE Plasma 6.7 / 6.8+, enable **per-screen virtual desktops** so entering a fullscreen/maximized Space on one monitor switches only that monitor without affecting your other displays (matching macOS's *"Displays have separate Spaces"*):
+
+- **System Settings**: open **System Settings → Window Management → Virtual Desktops** (or **Window Behavior**) and enable independent virtual desktops per screen.
+- **Or via CLI** (`~/.config/kwinrc`, `[Windows]` section):
+  ```bash
+  kwriteconfig6 --file kwinrc --group Windows --key PerOutputVirtualDesktops true
+  qdbus6 org.kde.KWin /KWin org.kde.KWin.reconfigure
+  ```
+
+When `PerOutputVirtualDesktops=true` is enabled, `macOS Spaces` automatically uses KWin's per-screen APIs (`currentDesktopForScreen` / `setCurrentDesktopForScreen`) to switch and return only the window's output, and protects desktops currently visible on any monitor from accidental deletion. On older Plasma 6 releases without per-output desktops, it falls back gracefully to global virtual desktops.
 
 ## Configuration
 

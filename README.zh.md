@@ -7,6 +7,7 @@
 ## 环境要求
 
 - KDE Plasma 6.0+（KWin 6，Wayland 或 X11）
+- 多显示器独立 Space（类似 macOS「显示器具有单独的空间」）：需 KDE Plasma 6.7 / 6.8+ 并开启每屏独立虚拟桌面（见[多显示器配置](#多显示器配置)）
 
 ## 安装
 
@@ -43,6 +44,19 @@ kpackagetool6 -t KWin/Script -i plasma-macos-spaces
    - 退出全屏、取消最大化或关闭窗口时，自动切回原桌面并回收空 Space。
    - 在专属 Space 中对最大化窗口执行半屏平铺（如 `Meta+Left` / `Meta+Right`）时，会自动移回原桌面并保留半屏/四分屏平铺状态与尺寸。
    - 最大化状态下最小化窗口时，不会删除 Space，仅切回原桌面；还原时再切回该 Space。
+
+## 多显示器配置
+
+在 KDE Plasma 6.7 / 6.8+ 下，如果你使用多个物理显示器，建议开启 **每屏独立虚拟桌面**，这样在一块屏幕上全屏/最大化进 Space 时只会切换该屏幕，不会影响其他显示器当前画面（与 macOS 的「显示器具有单独的空间」一致）：
+
+- **图形界面**：打开 **系统设置 → 窗口管理 → 虚拟桌面**（或 **窗口行为**），开启每个屏幕独立的虚拟桌面选项。
+- **命令行开启**（写入 `~/.config/kwinrc` 的 `[Windows]` 节）：
+  ```bash
+  kwriteconfig6 --file kwinrc --group Windows --key PerOutputVirtualDesktops true
+  qdbus6 org.kde.KWin /KWin org.kde.KWin.reconfigure
+  ```
+
+检测到 `PerOutputVirtualDesktops=true` 时，`macOS Spaces` 会自动改用 KWin 原生的按屏接口（`currentDesktopForScreen` / `setCurrentDesktopForScreen`），仅切换窗口所在物理屏，并在回收桌面时检查所有屏幕的当前桌面避免误删；在不支持该特性的旧版 Plasma 6 上则自动回退为全局虚拟桌面模式。
 
 ## 配置项
 
