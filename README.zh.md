@@ -76,6 +76,18 @@ kpackagetool6 -t KWin/Script -i plasma-macos-spaces
 kpackagetool6 -t KWin/Script -r com.ymwm.macosspaces
 ```
 
+## 参考项目与背景
+
+本脚本参考并整合了以下现有 KWin 脚本的思路，同时针对它们在 KDE Plasma 6 Wayland 下的实际问题进行了重写：
+
+- **macsimize6** / **fullscreenToNewDesktop** / **fullscreenify**
+  - **最大化后再最小化导致 `kwin_wayland` 崩溃**：在 `maximizedChanged` / `minimizedChanged` 等 KWin 信号回调里同步修改虚拟桌面（`createDesktop` / `removeDesktop`）和 `window.desktops`，在 Firefox 等 Wayland CSD 应用最大化后再最小化时容易触发 KWin 重入/悬空状态，导致合成器崩溃重启。
+  - **`onAllDesktops` 伪动画 hack 的副作用**：通过临时设置 `window.onAllDesktops = true` 模拟桌面切换动画会清空 `window.desktops`，叠加最小化/还原操作极易引发状态错乱，还迫使其他桌面管理脚本增加脆弱的保护期绕行逻辑。
+  - **快捷键半屏平铺丢失尺寸**：在专属 Space 中对最大化窗口按 `Meta+Left` / `Meta+Right` 时，跨桌面迁移窗口会导致 KWin 解绑原桌面上的 `window.tile`，出现窗口移出 Space 但尺寸未缩小或失去平铺状态的问题。
+- **Temporary Virtual Desktops**（`temporary-virtual-desktops`，作者 Berlioz-Ubiquitus / wsdfhjxc）
+  - 本脚本常规桌面的动态管理机制（`oneSpare`、`keepFirst`、`backHome`、`Desktop N` 自动重编号及新建保护期）参考自该项目。
+  - **双脚本并行竞态**：将空桌面清理脚本与全屏 Space 脚本同时启用时，两个脚本会在重叠的定时器里并发调用 `createDesktop` / `removeDesktop` 并争抢 `workspace.currentDesktop`（例如退出 Space 想回原桌面时被 `backHome` 拉回桌面 1，或新建 Space 时 `oneSpare` 额外多建空桌面）。将两者收口到同一个串行调度器中即可彻底消除竞态。
+
 ## License
 
 [MIT](LICENSE)

@@ -76,6 +76,18 @@ Disable **macOS Spaces** in **System Settings → Window Management → KWin Scr
 kpackagetool6 -t KWin/Script -r com.ymwm.macosspaces
 ```
 
+## References & Background
+
+This script was written to address stability and coordination issues encountered when using existing KWin scripts on KDE Plasma 6 Wayland:
+
+- **macsimize6** / **fullscreenToNewDesktop** / **fullscreenify**
+  - **KWin Wayland crashes on maximize → minimize**: Mutating virtual desktops (`createDesktop` / `removeDesktop`) and `window.desktops` synchronously inside KWin signal callbacks (such as `maximizedChanged` / `minimizedChanged`) can crash and restart `kwin_wayland`, especially with Wayland CSD clients like Firefox when minimizing a maximized window.
+  - **`onAllDesktops` pseudo-animation side effects**: Temporarily setting `window.onAllDesktops = true` to simulate desktop-switch animations clears `window.desktops`, creating state races during rapid minimize/restore transitions and requiring fragile grace-period workarounds in other scripts.
+  - **Quick-tile detachment**: Moving a maximized window out of its dedicated desktop via `Meta+Left` / `Meta+Right` causes KWin to drop `window.tile` across desktops, leaving the window un-tiled or stuck at full-screen size.
+- **Temporary Virtual Desktops** (`temporary-virtual-desktops`, by Berlioz-Ubiquitus / wsdfhjxc)
+  - Inspired the regular desktop lifecycle options (`oneSpare`, `keepFirst`, `backHome`, `Desktop N` renumbering, and creation grace period).
+  - **Dual-script desktop races**: Running a separate empty-desktop cleaner alongside a macOS-style Space script causes both scripts to call `createDesktop` / `removeDesktop` and change `workspace.currentDesktop` concurrently (e.g. `backHome` jumping to Desktop 1 while a Space exits back to its origin desktop, or `oneSpare` spawning extra desktops when a Space is created). Unifying both in a single serialized scheduler eliminates these conflicts.
+
 ## License
 
 [MIT](LICENSE)
