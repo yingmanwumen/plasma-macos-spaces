@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+      http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name=""/>
+  <group name="">
+    <entry name="manageFullscreen" type="bool">
+      <default>true</default>
+    </entry>
+    <entry name="manageMaximized" type="bool">
+      <default>true</default>
+    </entry>
+    <entry name="oneSpare" type="bool">
+      <default>true</default>
+    </entry>
+    <entry name="keepFirst" type="bool">
+      <default>true</default>
+    </entry>
+    <entry name="backHome" type="bool">
+      <default>true</default>
+    </entry>
+    <entry name="skipWindows" type="string">
+      <default>lattedock, latte-dock, touchegg, spectacle, wemeet, dwarfort, xwaylandvideobridge</default>
+    </entry>
+    <entry name="actionDelay" type="int">
+      <default>60</default>
+    </entry>
+    <entry name="balanceDelay" type="int">
+      <default>600</default>
+    </entry>
+    <entry name="createProtectionGrace" type="int">
+      <default>1000</default>
+    </entry>
+  </group>
+</kcfg>

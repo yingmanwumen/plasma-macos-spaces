@@ -1,0 +1,20 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "ymwm"
+            }
+        ],
+        "Description": "Moves fullscreen and maximized windows into dedicated macOS-style virtual desktop spaces with safe async scheduling and dynamic desktop management.",
+        "EnabledByDefault": false,
+        "Icon": "preferences-desktop-virtual",
+        "Id": "com.ymwm.macosspaces",
+        "License": "MIT",
+        "Name": "macOS Spaces",
+        "Version": "1.0.0"
+    },
+    "KPackageStructure": "KWin/Script",
+    "X-KDE-ConfigModule": "kwin/effects/configs/kcm_kwin4_genericscripted",
+    "X-Plasma-API": "javascript",
+    "X-Plasma-MainScript": "code/main.js"
+}

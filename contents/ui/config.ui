@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>KWin::MacOSSpacesConfigForm</class>
+ <widget class="QWidget" name="KWin::MacOSSpacesConfigForm">
+  <property name="windowTitle">
+   <string>macOS Spaces</string>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayout">
+   <property name="spacing">
+    <number>12</number>
+   </property>
+   <property name="leftMargin">
+    <number>12</number>
+   </property>
+   <property name="topMargin">
+    <number>12</number>
+   </property>
+   <property name="rightMargin">
+    <number>12</number>
+   </property>
+   <property name="bottomMargin">
+    <number>12</number>
+   </property>
+
+   <item>
+    <widget class="QGroupBox" name="spacesGroup">
+     <property name="title">
+      <string>Dedicated App Spaces</string>
+     </property>
+     <layout class="QVBoxLayout" name="spacesLayout">
+      <item>
+       <widget class="QCheckBox" name="kcfg_manageFullscreen">
+        <property name="text">
+         <string>Create a dedicated Space for fullscreen windows</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QCheckBox" name="kcfg_manageMaximized">
+        <property name="text">
+         <string>Create a dedicated Space for fully maximized windows</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="skipLayout">
+        <item>
+         <widget class="QLabel" name="skipLabel">
+          <property name="text">
+           <string>Excluded applications:</string>
+          </property>
+          <property name="buddy">
+           <cstring>kcfg_skipWindows</cstring>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLineEdit" name="kcfg_skipWindows">
+          <property name="toolTip">
+           <string>Comma-separated window class names to ignore.</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+     </layout>
+    </widget>
+   </item>
+
+   <item>
+    <widget class="QGroupBox" name="desktopsGroup">
+     <property name="title">
+      <string>Regular Desktops</string>
+     </property>
+     <layout class="QVBoxLayout" name="desktopsLayout">
+      <item>
+       <widget class="QCheckBox" name="kcfg_oneSpare">
+        <property name="text">
+         <string>Keep one spare empty desktop at the end</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QCheckBox" name="kcfg_keepFirst">
+        <property name="text">
+         <string>Never remove Desktop 1</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QCheckBox" name="kcfg_backHome">
+        <property name="text">
+         <string>Return to Desktop 1 when an active empty desktop is removed</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+
+   <item>
+    <widget class="QGroupBox" name="timingGroup">
+     <property name="title">
+      <string>Timing</string>
+     </property>
+     <layout class="QVBoxLayout" name="timingLayout">
+      <item>
+       <layout class="QHBoxLayout" name="actionDelayLayout">
+        <item>
+         <widget class="QLabel" name="actionDelayLabel">
+          <property name="text">
+           <string>Space transition debounce:</string>
+          </property>
+          <property name="buddy">
+           <cstring>kcfg_actionDelay</cstring>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QSpinBox" name="kcfg_actionDelay">
+          <property name="minimum">
+           <number>20</number>
+          </property>
+          <property name="maximum">
+           <number>500</number>
+          </property>
+          <property name="singleStep">
+           <number>10</number>
+          </property>
+          <property name="suffix">
+           <string> ms</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <spacer name="actionDelaySpacer">
+          <property name="orientation">
+           <enum>Qt::Horizontal</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>40</width>
+            <height>20</height>
+           </size>
+          </property>
+         </spacer>
+        </item>
+       </layout>
+      </item>
+
+      <item>
+       <layout class="QHBoxLayout" name="balanceDelayLayout">
+        <item>
+         <widget class="QLabel" name="balanceDelayLabel">
+          <property name="text">
+           <string>Empty desktop cleanup delay:</string>
+          </property>
+          <property name="buddy">
+           <cstring>kcfg_balanceDelay</cstring>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QSpinBox" name="kcfg_balanceDelay">
+          <property name="minimum">
+           <number>100</number>
+          </property>
+          <property name="maximum">
+           <number>5000</number>
+          </property>
+          <property name="singleStep">
+           <number>50</number>
+          </property>
+          <property name="suffix">
+           <string> ms</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <spacer name="balanceDelaySpacer">
+          <property name="orientation">
+           <enum>Qt::Horizontal</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>40</width>
+            <height>20</height>
+           </size>
+          </property>
+         </spacer>
+        </item>
+       </layout>
+      </item>
+
+      <item>
+       <layout class="QHBoxLayout" name="graceLayout">
+        <item>
+         <widget class="QLabel" name="graceLabel">
+          <property name="text">
+           <string>New desktop grace period:</string>
+          </property>
+          <property name="buddy">
+           <cstring>kcfg_createProtectionGrace</cstring>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QSpinBox" name="kcfg_createProtectionGrace">
+          <property name="minimum">
+           <number>0</number>
+          </property>
+          <property name="maximum">
+           <number>10000</number>
+          </property>
+          <property name="singleStep">
+           <number>100</number>
+          </property>
+          <property name="suffix">
+           <string> ms</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <spacer name="graceSpacer">
+          <property name="orientation">
+           <enum>Qt::Horizontal</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>40</width>
+            <height>20</height>
+           </size>
+          </property>
+         </spacer>
+        </item>
+       </layout>
+      </item>
+     </layout>
+    </widget>
+   </item>
+
+   <item>
+    <spacer name="verticalSpacer">
+     <property name="orientation">
+      <enum>Qt::Vertical</enum>
+     </property>
+     <property name="sizeHint" stdset="0">
+      <size>
+       <width>40</width>
+       <height>40</height>
+      </size>
+     </property>
+    </spacer>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+</ui>
