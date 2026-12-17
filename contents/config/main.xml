@@ -12,7 +12,7 @@
       <default>true</default>
     </entry>
     <entry name="oneSpare" type="bool">
-      <default>true</default>
+      <default>false</default>
     </entry>
     <entry name="keepFirst" type="bool">
       <default>true</default>
